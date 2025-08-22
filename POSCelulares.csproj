@@ -15,4 +15,8 @@
     </PackageReference>
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="Abstractions\Interfaces\Services\" />
+  </ItemGroup>
+
 </Project>
