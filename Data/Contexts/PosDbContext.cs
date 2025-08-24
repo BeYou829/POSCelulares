@@ -14,5 +14,14 @@ namespace POSCelulares.Data.Contexts
         public DbSet<DetalleVenta> DetallesVenta { get; set; }
         public DbSet<Proveedor> Proveedores { get; set; }
         public DbSet<Categoria> Categorias { get; set; }
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        {
+            modelBuilder.Entity<Categoria>()
+                .HasMany(c => c.Productos)
+                .WithOne(p => p.Categoria)
+                .HasForeignKey(p => p.CategoriaId);
+
+            base.OnModelCreating(modelBuilder);
+        }
     }
 }

@@ -1,14 +1,14 @@
-using Microsoft.EntityFrameworkCore;
-using POSCelulares.Data.Contexts;
+using POSCelulares.Data;
+using POSCelulares.Services;
+using POSCelulares.Settings;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
-builder.Services.AddDbContext<PosDbContext>(options =>
-{
-    options.UseSqlServer(builder.Configuration.GetConnectionString("DevConnection"));
-});
+builder.Services.AddServices()
+                .AddPersistenceLayer(builder.Configuration)
+                .AddServicesLayer();
 
 var app = builder.Build();
 
