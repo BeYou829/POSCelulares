@@ -1,4 +1,4 @@
-﻿
+﻿@using System.Globalization
 @{
     ViewData["Title"] = "Productos";
 }
@@ -9,7 +9,7 @@
     <div class="row text-center mb-4">
         <div class="col-md-3">
             <div class="card shadow-sm p-3 bg-light rounded-3">
-                <h5 class="fw-bold">150</h5>
+                <h5 class="fw-bold">@ViewBag.ProductsCount</h5>
                 <small>Total Productos</small>
             </div>
         </div>
@@ -21,13 +21,13 @@
         </div>
         <div class="col-md-3">
             <div class="card shadow-sm p-3 bg-light rounded-3">
-                <h5 class="fw-bold">8</h5>
+                <h5 class="fw-bold">@ViewBag.CategoriesCount</h5>
                 <small>Categorías</small>
             </div>
         </div>
         <div class="col-md-3">
             <div class="card shadow-sm p-3 bg-light rounded-3">
-                <h5 class="fw-bold">RD$ 1,250,000</h5>
+                <h5 class="fw-bold">@ViewBag.ProductsTotal.ToString("C", CultureInfo.CreateSpecificCulture("es-DO"))</h5>
                 <small>Valor Inventario</small>
             </div>
         </div>
@@ -35,12 +35,13 @@
 
     <!-- Botones principales -->
     <div class="d-flex justify-content-center gap-4 mt-4">
-        <button class="btn btn-primary btn-lg" data-bs-toggle="modal" data-bs-target="#addProductModal">
-            <i class="bi bi-plus-circle"></i> Agregar Producto
+        <button class="btn btn-primary btn-lg px-5 py-4 shadow rounded-3"
+                data-bs-toggle="modal" data-bs-target="#addProductModal">
+            <i class="bi bi-plus-circle me-2"></i> Agregar Producto
         </button>
 
         <button class="btn btn-primary btn-lg px-5 py-4 shadow rounded-3"
-                data-bs-toggle="modal" data-bs-target="#modalConsultar">
+                data-bs-toggle="modal" data-bs-target="#consultarProductosModal">
             <i class="bi bi-search me-2"></i> Consultar Productos
         </button>
 
@@ -49,6 +50,26 @@
             <i class="bi bi-file-earmark-arrow-down me-2"></i> Exportar Productos
         </button>
     </div>
+</div>
+
+<hr>
+<div id="resultados-consulta" class="mt-3" style="display:none;">
+    <h5>Resultados de la consulta:</h5>
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Id</th>
+                <th>Marca</th>
+                <th>Modelo</th>
+                <th>SKU</th>
+                <th>Precio</th>
+                <th>IMEI</th>
+                <th>Estado</th>
+                <th>Categoría</th>
+            </tr>
+        </thead>
+        <tbody id="resultados-body"></tbody>
+    </table>
 </div>
 
 <!-- Modal para agregar producto -->
@@ -61,28 +82,45 @@
             </div>
             <div class="modal-body">
                 <form asp-action="Create" method="post">
+
                     <div class="mb-3">
-                        <label for="Name" class="form-label">Nombre</label>
-                        <input type="text" class="form-control" id="Name" name="Name" required />
+                        <label for="Marca" class="form-label">Marca</label>
+                        <input type="text" class="form-control" id="Marca" name="Marca" required />
                     </div>
 
                     <div class="mb-3">
-                        <label for="Price" class="form-label">Precio</label>
-                        <input type="number" step="0.01" class="form-control" id="Price" name="Price" required />
+                        <label for="Modelo" class="form-label">Modelo</label>
+                        <input type="text" class="form-control" id="Modelo" name="Modelo" required />
                     </div>
 
                     <div class="mb-3">
-                        <label for="Stock" class="form-label">Stock</label>
-                        <input type="number" class="form-control" id="Stock" name="Stock" required />
+                        <label for="Precio" class="form-label">Precio</label>
+                        <input type="number" step="0.01" class="form-control" id="Precio" name="Precio" min="0" required />
                     </div>
 
                     <div class="mb-3">
-                        <label for="CategoryId" class="form-label">Categoría</label>
-                        <select class="form-select" id="CategoryId" name="CategoryId">
-                            @* Aquí cargas las categorías desde el ViewBag o un ViewModel *@
-                            @foreach (var category in (ICollection<POSCelulares.Models.Categoria.CategoriaDTO>)ViewBag.Categories)
+                        <label for="IMEI" class="form-label">IMEI</label>
+                        <input type="text" class="form-control" id="IMEI" name="IMEI" maxlength="15" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="CategoriaId" class="form-label">Categoría</label>
+                        <select class="form-select" id="CategoriaId" name="CategoriaId" required>
+                            <option value="">Selecciona una categoría</option>
+                            @foreach (var categoria in (ICollection<POSCelulares.Models.Categoria.CategoriaDTO>)ViewBag.Categories)
                             {
-                                <option value="@category.Id">@category.Nombre</option>
+                                <option value="@categoria.Id">@categoria.Nombre</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="Estado" class="form-label">Estado</label>
+                        <select class="form-select" id="Estado" name="Estado" required>
+                            <option value="">Selecciona un estado</option>
+                            @foreach (var estado in Enum.GetValues(typeof(POSCelulares.Entities.Estado)))
+                            {
+                                <option value="@estado">@estado</option>
                             }
                         </select>
                     </div>
@@ -96,49 +134,29 @@
     </div>
 </div>
 
-<!-- 🔎 Modal Consultar -->
-<div class="modal fade" id="modalConsultar" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-lg">
-        <div class="modal-content shadow-lg">
-            <div class="modal-header bg-primary text-white">
-                <h5 class="modal-title">Consultar Productos</h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+<!-- Modal Consultar Productos -->
+<div class="modal fade" id="consultarProductosModal" tabindex="-1" aria-labelledby="consultarProductosLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <h5 class="modal-title" id="consultarProductosLabel">Consultar Productos</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
             </div>
+
             <div class="modal-body">
-                <form asp-action="Search" method="get">
-                    <div class="row g-3">
-                        <div class="col-md-6">
-                            <label class="form-label">Descripción</label>
-                            <input type="text" name="descripcion" class="form-control" />
-                        </div>
-                        <div class="col-md-3">
-                            <label class="form-label">Precio Mín</label>
-                            <input type="number" name="precioMin" class="form-control" min="0"/>
-                        </div>
-                        <div class="col-md-3">
-                            <label class="form-label">Precio Máx</label>
-                            <input type="number" name="precioMax" class="form-control" min="0"/>
-                        </div>
-                        <div class="col-md-6">
-                            <label class="form-label">RAM (GB)</label>
-                            <input type="number" name="ram" class="form-control"min="0" />
-                        </div>
-                        <div class="col-md-6">
-                            <label class="form-label">Almacenamiento (GB)</label>
-                            <input type="number" name="storage" class="form-control" min="0"/>
-                        </div>
+                <form id="form-consultar-productos">
+                    <div class="mb-3">
+                        <label for="consulta" class="form-label">Descripción (Marca / Modelo / SKU)</label>
+                        <input type="text" class="form-control" id="consulta" name="consulta" required>
                     </div>
-                    <div class="text-end mt-4">
-                        <button type="submit" class="btn btn-primary">
-                            <i class="bi bi-search"></i> Buscar
-                        </button>
-                    </div>
+                    <button type="submit" class="btn btn-primary">Consultar</button>
                 </form>
             </div>
+
         </div>
     </div>
 </div>
-
 
 <!-- 📤 Modal Exportar -->
 <div class="modal fade" id="modalExportar" tabindex="-1" aria-hidden="true">
@@ -170,3 +188,40 @@
         </div>
     </div>
 </div>
+<script>
+        document.getElementById("form-consultar-productos").addEventListener("submit", function (e) {
+        e.preventDefault();
+
+        const consulta = document.getElementById("consulta").value;
+
+        fetch(`/Productos/Search?filter=${encodeURIComponent(consulta)}`)
+            .then(res => res.json())
+            .then(data => {
+                const tbody = document.getElementById("resultados-body");
+                tbody.innerHTML = "";
+
+                if (data.length === 0) {
+                    tbody.innerHTML = `
+                <tr><td colspan="8" class="text-center">No se encontraron productos</td></tr>`;
+                } else {
+                    data.forEach(p => {
+                        tbody.innerHTML += `
+                        <tr>
+                            <td>${p.id}</td>
+                            <td>${p.marca}</td>
+                            <td>${p.modelo}</td>
+                            <td>${p.sku}</td>
+                            <td>${new Intl.NumberFormat("es-DO", { style: "currency", currency: "DOP" }).format(p.precio)}</td>
+                            <td>${p.imei ?? "N/A"}</td>
+                            <td>${p.estado}</td>
+                            <td>${p.nombreCategoria ?? ""}</td>
+                        </tr>`;
+                    });
+                }
+
+                document.getElementById("resultados-consulta").style.display = "block";
+                bootstrap.Modal.getInstance(document.getElementById("consultarProductosModal")).hide();
+            });
+    });
+
+</script>

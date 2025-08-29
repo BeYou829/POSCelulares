@@ -1,14 +1,16 @@
-﻿namespace POSCelulares.Models.Producto
+﻿using POSCelulares.Entities;
+
+namespace POSCelulares.Models.Producto
 {
     public class SaveProductoDTO
     {
         public int Id { get; set; }
-        public string Nombre { get; set; } = string.Empty;
-        public string Código { get; set; } = string.Empty;
+        public string Marca { get; set; } = string.Empty;
+        public string Modelo { get; set; } = string.Empty;
+        public string SKU { get; set; } = string.Empty;
         public decimal Precio { get; set; }
-        public int Stock { get; set; }
-        public int CategoriaId { get; set; }
-        //public Categoria Categoria { get; set; }
         public string? IMEI { get; set; }
+        public Estado Estado { get; set; }
+        public int CategoriaId { get; set; }
     }
 }

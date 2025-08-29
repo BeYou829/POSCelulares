@@ -1,4 +1,5 @@
 ﻿using POSCelulares.Shared;
+using System.Linq.Expressions;
 
 namespace POSCelulares.Abstractions.Interfaces.Services
 {
@@ -9,8 +10,9 @@ namespace POSCelulares.Abstractions.Interfaces.Services
         Task<Result> DeleteAsync(TKey key);
         Task<Result<TEntityDTO>> GetByIdAsync(TKey key);
         Task<Result<ICollection<TEntityDTO>>> GetAllAsync();
+        Task<Result<ICollection<TEntityDTO>>> FindAsync(Expression<Func<TEntityDTO, bool>> predicate);
         Task<Result<bool>> ExistsAsync(TKey key);
-        Task<Result> DeactiveAsync(TKey key);
+        Task<Result> DeactivateAsync(TKey key);
         Task<Result> ActiveAsync(TKey key);
     }
 }

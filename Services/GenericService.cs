@@ -2,6 +2,7 @@
 using POSCelulares.Abstractions.Interfaces.Repositories;
 using POSCelulares.Abstractions.Interfaces.Services;
 using POSCelulares.Shared;
+using System.Linq.Expressions;
 
 namespace POSCelulares.Services
 {
@@ -16,12 +17,12 @@ namespace POSCelulares.Services
             return await genericRepository.ActivateAsync(key);
         }
 
-        public async Task<Result> AddAsync(TSaveEntityDTO entity)
+        public virtual async Task<Result> AddAsync(TSaveEntityDTO entity)
         {
             return await genericRepository.AddAsync(entity.Adapt<TEntity>());
         }
 
-        public virtual async Task<Result> DeactiveAsync(TKey key)
+        public virtual async Task<Result> DeactivateAsync(TKey key)
         {
             return await genericRepository.DeactivateAsync(key);
         }
@@ -36,10 +37,15 @@ namespace POSCelulares.Services
             return await genericRepository.ExistsAsync(key);
         }
 
+        public async Task<Result<ICollection<TEntityDTO>>> FindAsync(Expression<Func<TEntityDTO, bool>> predicate)
+        {
+            return default;
+        }
+
         public async Task<Result<ICollection<TEntityDTO>>> GetAllAsync()
         {
             var entities = await genericRepository.GetAllAsync();
-            var dtos = entities.Adapt<ICollection<TEntityDTO>>();
+            var dtos = entities.Value.Adapt<ICollection<TEntityDTO>>();
             return Result<ICollection<TEntityDTO>>.Ok(dtos);
         }
 

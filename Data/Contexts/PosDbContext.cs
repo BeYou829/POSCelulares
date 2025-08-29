@@ -21,6 +21,18 @@ namespace POSCelulares.Data.Contexts
                 .WithOne(p => p.Categoria)
                 .HasForeignKey(p => p.CategoriaId);
 
+            modelBuilder.Entity<Producto>()
+                .Property(p => p.Precio)
+                .HasPrecision(18,2);
+
+            modelBuilder.Entity<DetalleVenta>()
+                .Property(p => p.PrecioUnitario)
+                .HasPrecision(18, 2);
+
+            modelBuilder.Entity<Venta>()
+                .Property(p => p.Total)
+                .HasPrecision(18, 2);
+
             base.OnModelCreating(modelBuilder);
         }
     }
