@@ -10,5 +10,6 @@
         public string? IMEI { get; set; }
         public string Estado { get; set; } = string.Empty;
         public string NombreCategoria { get; set; } = string.Empty;
+        public int CategoriaId { get; set; }
     }
 }

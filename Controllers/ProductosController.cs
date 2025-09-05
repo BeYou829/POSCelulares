@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using POSCelulares.Abstractions.Interfaces.Services;
+using POSCelulares.Models.Categoria;
 using POSCelulares.Models.Producto;
 
 namespace POSCelulares.Controllers
@@ -13,12 +14,20 @@ namespace POSCelulares.Controllers
         public async Task<IActionResult> Index()
         {
             var categories = await _categoriaService.GetAllAsync();
-            ViewBag.Categories = categories.Value;
-            ViewBag.CategoriesCount = categories.Value?.Count;
+            if (categories.Success && categories.Value != null)
+            {
+                ViewBag.Categories = categories.Value;
+                ViewBag.CategoriesCount = categories.Value?.Count;
+            }
+            else
+            {
+                ViewBag.Categories = new List<CategoriaDTO>() { new() { Id = 0, Nombre = "N/A" } };
+                ViewBag.CategoriesCount = 1;
+            }
 
             var products = await _productoService.GetAllAsync();
             var totalProductsvalue = await _productoService.GetProductsTotalValue();
-            ViewBag.ProductsCount = products.Success ? products.Value?.Count : 0;
+            ViewBag.ProductsCount = products.Success && products.Value != null ? products.Value?.Count : 0;
             ViewBag.ProductsTotal = totalProductsvalue.Success ? totalProductsvalue.Value : 0;
 
             return View();
@@ -27,7 +36,16 @@ namespace POSCelulares.Controllers
         public async Task<IActionResult> Create(SaveProductoDTO entity)
         {
             var result = await _productoService.AddAsync(entity);
-            return Json(result);
+            return RedirectToAction(nameof(Index));
+        }
+        [HttpPost]
+        public async Task<IActionResult> Edit(SaveProductoDTO entity)
+        {
+            if (!ModelState.IsValid)
+                return BadRequest(ModelState);
+
+            await _productoService.UpdateAsync(entity.Id, entity);
+            return RedirectToAction(nameof(Index));
         }
         [HttpPost]
         public async Task<IActionResult> Export(string formato)
@@ -49,6 +67,11 @@ namespace POSCelulares.Controllers
                     fileName = "products.xlsx";
                     break;
 
+                case "pdf":
+                    contentType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+                    fileName = "products.pdf";
+                    break;
+
                 default:
                     return BadRequest("Formato no soportado");
             }
@@ -59,7 +82,7 @@ namespace POSCelulares.Controllers
         public async Task<IActionResult> Search(string filter)
         {
             var products = await _productoService.GetProductsFilterBy(filter);
-            return Json(products.Value);
+            return products.Success && products.Value != null ? Json(products.Value) : Json(string.Empty);
         }
     }
 }

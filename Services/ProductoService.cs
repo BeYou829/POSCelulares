@@ -7,6 +7,10 @@ using POSCelulares.Data.Contexts;
 using POSCelulares.Entities;
 using POSCelulares.Models.Producto;
 using POSCelulares.Shared;
+using QuestPDF.Fluent;
+using QuestPDF.Helpers;
+using QuestPDF.Infrastructure;
+using System.Globalization;
 using System.Text;
 
 namespace POSCelulares.Services
@@ -60,12 +64,11 @@ namespace POSCelulares.Services
             // Ejemplo de formato: CAT-002-0007
             return $"CAT-{categoriaId:D3}-{(count + 1):D4}";
         }
-
         public async Task<byte[]> GenerarReporteAsync(string formato)
         {
             var products = await GetAllAsync();
 
-            if (formato.ToLower().Equals("csv"))
+            if (formato.Equals("csv", StringComparison.OrdinalIgnoreCase))
             {
                 var templateProduct = new ProductoDTO();
 
@@ -74,7 +77,7 @@ namespace POSCelulares.Services
                 // Generando cabecera
                 foreach (var prop in templateProduct.GetType().GetProperties())
                 {
-                    if (prop.Name == "NombreCategoria") continue;
+                    if (prop.Name == "CategoriaId" || prop.Name == "NombreCategoria") continue;
                     sb.Append(prop.Name + ",");
                 }
                 // Salto de línea
@@ -90,6 +93,64 @@ namespace POSCelulares.Services
                                          .Concat(Encoding.UTF8.GetBytes(sb.ToString()))
                                          .ToArray();
                 return bytes;
+            }
+            else if (formato.Equals("pdf", StringComparison.OrdinalIgnoreCase))
+            {
+                QuestPDF.Settings.License = LicenseType.Community;
+                var pdf = Document.Create(container =>
+                {
+                    container.Page(page =>
+                    {
+                        page.Size(PageSizes.A4);
+                        page.Margin(2, Unit.Centimetre);
+                        page.PageColor(Colors.White);
+                        page.DefaultTextStyle(x => x.FontSize(10));
+
+                        page.Header()
+                            .Text("Inventario de productos")
+                            .AlignCenter()
+                            .SemiBold().FontSize(36).FontColor(Colors.Blue.Medium);
+
+                        page.Content().Table(table =>
+                        {
+                            table.ColumnsDefinition(c =>
+                            {
+                                c.RelativeColumn(); //SKU
+                                c.RelativeColumn(); //Marca
+                                c.RelativeColumn(1.5f); //Modelo
+                                c.RelativeColumn(); //Precio
+                                c.RelativeColumn(); //Estado
+                                c.RelativeColumn(1.5f); //IMEI
+                            });
+                            table.Header(header =>
+                            {
+                                header.Cell().BorderBottom(2).Padding(8).Text("SKU").FontSize(14);
+                                header.Cell().BorderBottom(2).Padding(8).Text("Marca").FontSize(14);
+                                header.Cell().BorderBottom(2).Padding(8).Text("Modelo").FontSize(14);
+                                header.Cell().BorderBottom(2).Padding(8).Text("Precio").FontSize(14);
+                                header.Cell().BorderBottom(2).Padding(8).Text("Estado").FontSize(14);
+                                header.Cell().BorderBottom(2).Padding(8).Text("IMEI").FontSize(14);
+                            });
+                            if (products.Success && products.Value != null)
+                            {
+                                foreach (var p in products.Value)
+                                {
+                                    table.Cell().Text(p.SKU).Black();
+                                    table.Cell().AlignCenter().Text(p.Marca);
+                                    table.Cell().Text(p.Modelo);
+                                    table.Cell().AlignRight().Text(p.Precio.ToString("C", CultureInfo.CreateSpecificCulture("es-DO")));
+                                    table.Cell().AlignCenter().Text(p.Estado);
+                                    table.Cell().AlignRight().Text(p.IMEI);
+                                }
+                            }
+                            else
+                            {
+                                table.Cell().ExtendHorizontal().Text("No se encontraron productos");
+                            }
+                        });
+                    });
+                }).GeneratePdf();
+                return pdf;
             }
             else
             {
@@ -128,15 +189,14 @@ namespace POSCelulares.Services
                 return stream.ToArray();
             }
         }
-
         public async Task<Result<ICollection<ProductoDTO>>> GetProductsFilterBy(string filter)
         {
             var products = await base.GetAllAsync();
 
-            if (!products.Success || products == null)
+            if (!products.Success || products.Value == null)
                 return Result<ICollection<ProductoDTO>>.Failure("No se encontraron resultados");
 
-            var filteredProducts = products.Value
+            var filteredProducts = products.Value?
                 .Where(fp => fp.SKU.Contains(filter, StringComparison.OrdinalIgnoreCase) ||
                              fp.Marca.Contains(filter, StringComparison.OrdinalIgnoreCase) ||
                              fp.Modelo.Contains(filter, StringComparison.OrdinalIgnoreCase)).ToList();

@@ -12,7 +12,14 @@ namespace POSCelulares.Data
 
             services.AddDbContext<PosDbContext>(options =>
             {
-                options.UseSqlServer(configuration.GetConnectionString("DevConnection"));
+                if (configuration.GetValue<bool>("UseInMemoryDatabase"))
+                {
+                    options.UseInMemoryDatabase("PosDbInMemory");
+                }
+                else
+                {
+                    options.UseSqlServer(configuration.GetConnectionString("DevConnection"));
+                }
             });
 
             services.AddTransient(typeof(IGenericRepository<,>), typeof(GenericRepository<,>));

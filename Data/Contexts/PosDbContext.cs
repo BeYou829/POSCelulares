@@ -1,5 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using POSCelulares.Entities;
+using POSCelulares.Entities.Common;
 
 namespace POSCelulares.Data.Contexts
 {
@@ -32,6 +33,16 @@ namespace POSCelulares.Data.Contexts
             modelBuilder.Entity<Venta>()
                 .Property(p => p.Total)
                 .HasPrecision(18, 2);
+
+            foreach (var entityType in modelBuilder.Model.GetEntityTypes())
+            {
+                if (typeof(BaseAuditable).IsAssignableFrom(entityType.ClrType))
+                {
+                    modelBuilder.Entity(entityType.ClrType)
+                        .Property<bool>("IsActive")
+                        .HasDefaultValue(true);
+                }
+            }
 
             base.OnModelCreating(modelBuilder);
         }

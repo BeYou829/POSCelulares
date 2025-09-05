@@ -15,7 +15,7 @@ namespace POSCelulares.Data.Migrations
                 table: "Ventas",
                 type: "bit",
                 nullable: false,
-                defaultValue: false);
+                defaultValue: true);
 
             migrationBuilder.AddColumn<bool>(
                 name: "IsActive",

@@ -39,7 +39,7 @@ namespace POSCelulares.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Categorias");
+                    b.ToTable("Categorias", (string)null);
                 });
 
             modelBuilder.Entity("POSCelulares.Entities.Cliente", b =>
@@ -71,7 +71,7 @@ namespace POSCelulares.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Clientes");
+                    b.ToTable("Clientes", (string)null);
                 });
 
             modelBuilder.Entity("POSCelulares.Entities.DetalleVenta", b =>
@@ -104,7 +104,7 @@ namespace POSCelulares.Data.Migrations
 
                     b.HasIndex("VentaId");
 
-                    b.ToTable("DetallesVenta");
+                    b.ToTable("DetallesVenta", (string)null);
                 });
 
             modelBuilder.Entity("POSCelulares.Entities.Empleado", b =>
@@ -136,7 +136,7 @@ namespace POSCelulares.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Empleados");
+                    b.ToTable("Empleados", (string)null);
                 });
 
             modelBuilder.Entity("POSCelulares.Entities.Producto", b =>
@@ -184,7 +184,7 @@ namespace POSCelulares.Data.Migrations
 
                     b.HasIndex("ProveedorId");
 
-                    b.ToTable("Productos");
+                    b.ToTable("Productos", (string)null);
                 });
 
             modelBuilder.Entity("POSCelulares.Entities.Proveedor", b =>
@@ -212,7 +212,7 @@ namespace POSCelulares.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Proveedores");
+                    b.ToTable("Proveedores", (string)null);
                 });
 
             modelBuilder.Entity("POSCelulares.Entities.Venta", b =>
@@ -245,7 +245,7 @@ namespace POSCelulares.Data.Migrations
 
                     b.HasIndex("EmpleadoId");
 
-                    b.ToTable("Ventas");
+                    b.ToTable("Ventas", (string)null);
                 });
 
             modelBuilder.Entity("POSCelulares.Entities.DetalleVenta", b =>
